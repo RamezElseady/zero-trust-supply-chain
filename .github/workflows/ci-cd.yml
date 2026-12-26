@@ -43,14 +43,16 @@ jobs:
           echo "image=${FULL_IMAGE}" >> "$GITHUB_OUTPUT"
 
       - name: Scan Image for Vulnerabilities (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ steps.build.outputs.image }}
-          format: 'table'
-          exit-code: '1'          # يوقّف الـ Pipeline فوراً لو لقى ثغرة
-          ignore-unfixed: true    # يتجاهل الثغرات اللي ملهاش باتش رسمي لسه من Debian
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:latest image \
+            --format table \
+            --exit-code 1 \
+            --ignore-unfixed \
+            --severity CRITICAL,HIGH \
+            "${{ steps.build.outputs.image }}
+        
 
       - name: Push Image to ECR & Capture Digest
         id: push
