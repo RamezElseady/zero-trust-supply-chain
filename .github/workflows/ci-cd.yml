@@ -1,0 +1,70 @@
+name: Zero-Trust Supply Chain CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # يسمحلك تشغّل الـ Pipeline يدوي من GitHub وقت ما تحب
+
+# لازم ندي للـ Workflow صلاحية طلب OIDC JWT Token من GitHub
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  ECR_REPOSITORY: zero-trust-demo
+
+jobs:
+  build-scan-sign:
+    name: Build, Scan (Trivy) & Sign (Cosign + KMS)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker Image (Local Only)
+        id: build
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          FULL_IMAGE="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${IMAGE_TAG}"
+          docker build -t "$FULL_IMAGE" .
+          echo "image=${FULL_IMAGE}" >> "$GITHUB_OUTPUT"
+
+      - name: Scan Image for Vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.build.outputs.image }}
+          format: 'table'
+          exit-code: '1'          # يوقّف الـ Pipeline فوراً لو لقى ثغرة
+          ignore-unfixed: true    # يتجاهل الثغرات اللي ملهاش باتش رسمي لسه من Debian
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Push Image to ECR & Capture Digest
+        id: push
+        run: |
+          docker push "${{ steps.build.outputs.image }}"
+          IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "${{ steps.build.outputs.image }}")
+          echo "digest=${IMAGE_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "Pushed image digest: ${IMAGE_DIGEST}"
+
+      - name: Install Cosign CLI
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign Image Digest with AWS KMS
+        run: |
+          cosign sign --yes --tlog-upload=false \
+            --key "awskms:///${{ secrets.KMS_KEY_ARN }}" \
+            "${{ steps.push.outputs.digest }}"
