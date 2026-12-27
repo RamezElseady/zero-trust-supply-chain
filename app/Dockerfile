@@ -12,8 +12,7 @@ RUN groupadd --system appgroup && \
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt && \
-    pip uninstall -y setuptools && \
-    rm -rf /usr/local/lib/python*/ensurepip/_bundled/setuptools*.whl
+    find /usr /opt /var /root -iname "*setuptools*" -not -path "*/pip/_internal/*" -prune -print -exec rm -rf {} \; 2>/dev/null || true
 
 COPY --chown=appuser:appgroup main.py .
 
