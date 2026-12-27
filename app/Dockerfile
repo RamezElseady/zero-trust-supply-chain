@@ -10,6 +10,7 @@ RUN groupadd --system appgroup && \
     useradd --system --gid appgroup --no-create-home appuser
 
 COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1"
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
