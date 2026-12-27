@@ -12,7 +12,7 @@ RUN groupadd --system appgroup && \
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt && \
-    find /usr /opt /var /root -iname "*setuptools*" -not -path "*/pip/_internal/*" -prune -print -exec rm -rf {} \; 2>/dev/null || true
+    find /usr /lib /opt /var /root -iname "*setuptools*" -not -path "*/pip/_internal/*" -prune 2>/dev/null | while IFS= read -r p; do echo "Removing: $p"; rm -rf "$p"; done
 
 COPY --chown=appuser:appgroup main.py .
 
