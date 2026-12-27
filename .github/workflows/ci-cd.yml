@@ -44,25 +44,16 @@ jobs:
 
       - name: Scan Image for Vulnerabilities (Trivy)
         run: |
-          docker run --rm -u 0 --entrypoint sh "${{ steps.build.outputs.image }}" -c 'find / -xdev \( -iname "*setuptools*" -o -name "*.whl" \) 2>/dev/null || true'
-
           docker run --rm \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            ghcr.io/aquasecurity/trivy:latest image \
-            --quiet \
-            --format json \
-            --severity CRITICAL,HIGH \
-            "${{ steps.build.outputs.image }}" \
-            | jq '.Results[]? | select(.Vulnerabilities != null) | .Vulnerabilities[] | select(.PkgName=="setuptools") | {PkgID, PkgPath, PkgIdentifier, Layer}' || true
+          -v /var/run/docker.sock:/var/run/docker.sock \
+          ghcr.io/aquasecurity/trivy:latest image \
+          --format table \
+          --exit-code 1 \
+          --ignore-unfixed \
+          --severity CRITICAL,HIGH \
+          "${{ steps.build.outputs.image }}"
 
-          docker run --rm \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            ghcr.io/aquasecurity/trivy:latest image \
-            --format table \
-            --exit-code 1 \
-            --ignore-unfixed \
-            --severity CRITICAL,HIGH \
-            "${{ steps.build.outputs.image }}"
+          
             
         
 
