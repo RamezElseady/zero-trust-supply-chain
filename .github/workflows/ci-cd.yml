@@ -51,7 +51,7 @@ jobs:
             --exit-code 1 \
             --ignore-unfixed \
             --severity CRITICAL,HIGH \
-            "${{ steps.build.outputs.image }}
+            "${{ steps.build.outputs.image }}"
         
 
       - name: Push Image to ECR & Capture Digest
