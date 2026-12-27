@@ -10,8 +10,10 @@ RUN groupadd --system appgroup && \
     useradd --system --gid appgroup --no-create-home appuser
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" && \
-    pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip uninstall -y setuptools && \
+    rm -rf /usr/local/lib/python*/ensurepip/_bundled/setuptools*.whl
 
 COPY --chown=appuser:appgroup main.py .
 
