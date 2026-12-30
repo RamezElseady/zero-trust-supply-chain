@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - test-non-main
   workflow_dispatch: # يسمحلك تشغّل الـ Pipeline يدوي من GitHub وقت ما تحب
 
 # لازم ندي للـ Workflow صلاحية طلب OIDC JWT Token من GitHub
