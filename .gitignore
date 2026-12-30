@@ -3,4 +3,6 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
-crash.log
+crash.
+tf.plan
+tfplan.txt
