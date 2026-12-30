@@ -10,7 +10,7 @@ on:
 permissions:
   id-token: write
   contents: read
-
+ 
 env:
   AWS_REGION: eu-north-1
   ECR_REPOSITORY: zero-trust-demo
