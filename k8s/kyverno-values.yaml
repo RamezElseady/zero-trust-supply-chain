@@ -1,0 +1,19 @@
+admissionController:
+  replicas: 1
+  rbac:
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: arn:aws:iam::885427126187:role/zero-trust-demo-kyverno-role
+
+backgroundController:
+  replicas: 1
+  rbac:
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: arn:aws:iam::885427126187:role/zero-trust-demo-kyverno-role
+
+cleanupController:
+  replicas: 1
+
+reportsController:
+  replicas: 1
