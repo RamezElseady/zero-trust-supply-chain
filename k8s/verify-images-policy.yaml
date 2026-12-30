@@ -1,0 +1,43 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-zero-trust-images
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 30
+  evaluation:
+    background:
+      enabled: false
+  credentials:
+    providers:
+      - default
+      - amazon
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: default
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "**"
+  validationConfigurations:
+    verifyDigest: true
+    mutateDigest: true
+    required: true
+  attestors:
+    - name: kmsKey
+      cosign:
+        key:
+          kms: awskms:///arn:aws:kms:eu-north-1:885427126187:key/b68ef5a3-843d-4aff-90a2-7d6400f4ec47
+        ctlog:
+          insecureIgnoreTlog: true
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.kmsKey])).all(e, e > 0)
+      message: "Access Denied: Image must be signed with our AWS KMS key."
