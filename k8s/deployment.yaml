@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zero-trust-demo
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zero-trust-demo
+  template:
+    metadata:
+      labels:
+        app: zero-trust-demo
+    spec:
+      containers:
+        - name: app
+          image: 885427126187.dkr.ecr.eu-north-1.amazonaws.com/zero-trust-demo:e2066daf54c91d3bcf02c5ed21a0a1c617f36da8
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
