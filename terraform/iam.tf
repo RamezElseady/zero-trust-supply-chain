@@ -1,10 +1,7 @@
-# 1. تعريف GitHub كـ Identity Provider موثوق عند AWS
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
 }
-
-# 2. الـ IAM Role اللي GitHub Actions هيلبسه مؤقتاً (مع Trust Policy مقفولة)
 resource "aws_iam_role" "github_actions" {
   name = "${var.project_name}-github-actions-role"
 
@@ -28,7 +25,6 @@ resource "aws_iam_role" "github_actions" {
   })
 }
 
-# 3. صلاحيات الـ Role نفسه (Least Privilege على ECR و KMS بس)
 resource "aws_iam_role_policy" "github_actions_permissions" {
   name = "${var.project_name}-github-actions-policy"
   role = aws_iam_role.github_actions.id

@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch: # يسمحلك تشغّل الـ Pipeline يدوي من GitHub وقت ما تحب
+  workflow_dispatch: 
 
-# لازم ندي للـ Workflow صلاحية طلب OIDC JWT Token من GitHub
 permissions:
   id-token: write
   contents: read
