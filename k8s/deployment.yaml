@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: 885427126187.dkr.ecr.eu-north-1.amazonaws.com/zero-trust-demo:e2066daf54c91d3bcf02c5ed21a0a1c617f36da8
+          image: 885427126187.dkr.ecr.eu-north-1.amazonaws.com/zero-trust-demo:74d10431005bf09c488a5dc96ec2f47312987b2c
           ports:
             - containerPort: 8000
           resources:

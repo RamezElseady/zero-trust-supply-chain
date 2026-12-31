@@ -34,7 +34,7 @@ spec:
     - name: kmsKey
       cosign:
         key:
-          kms: arn:aws:kms:eu-north-1:885427126187:key/d27a913d-e8ab-4c51-8622-4d84a52c3e87
+          kms: awskms:///arn:aws:kms:eu-north-1:885427126187:key/d27a913d-e8ab-4c51-8622-4d84a52c3e87
         ctlog:
           insecureIgnoreTlog: true
   validations:
